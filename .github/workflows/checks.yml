@@ -1,0 +1,50 @@
+name: Checks
+# Lint, typecheck and tests on pull requests. release.yml also calls it, so
+# everything that ships from main has passed the same checks first.
+on:
+  pull_request:
+  workflow_call:
+
+# A newer push to a pull request cancels its older run. When release.yml calls
+# this workflow, the group is unique to the calling run, so nothing is
+# cancelled or held back by another release run.
+concurrency:
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # The npm cache is restored everywhere but only saved by pushes to the
+      # default branch. Pull request cache entries are not shared with other
+      # pull requests and would only evict the default branch's.
+      - name: Restore npm cache
+        id: npm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+
+      - name: Save npm cache
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.npm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
