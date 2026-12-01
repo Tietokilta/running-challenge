@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { getStats } from './db';
 import { CHALLENGE_START, CHALLENGE_END } from './constants';
+import { getStats } from './db';
 
 const routes = new Hono();
 

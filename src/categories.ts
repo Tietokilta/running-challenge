@@ -35,7 +35,15 @@ export const ACTIVITY_CATEGORIES: Record<string, string> = {
   Windsurf: 'Water Sports',
 };
 
-export const CATEGORY_ORDER = ['Running', 'Walking', 'Cycling', 'Winter Sports', 'Water Sports', 'Gym & Fitness', 'Other'];
+export const CATEGORY_ORDER = [
+  'Running',
+  'Walking',
+  'Cycling',
+  'Winter Sports',
+  'Water Sports',
+  'Gym & Fitness',
+  'Other',
+];
 
 export function categoryOf(sportType: string | null | undefined): string {
   return ACTIVITY_CATEGORIES[sportType ?? ''] ?? 'Other';

@@ -4,8 +4,7 @@ export interface ChallengeWindow {
 }
 
 // An explicit offset keeps the window independent of the server time zone.
-const ISO_WITH_OFFSET =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):(\d{2}))$/;
+const ISO_WITH_OFFSET = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):(\d{2}))$/;
 
 /** Parses the timestamp, rejecting values like Nov 31 that `Date` would silently roll over. */
 function parseStrict(value: string): Date | null {

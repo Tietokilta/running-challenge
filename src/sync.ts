@@ -40,7 +40,7 @@ export interface SyncDeps {
   now(): Date;
   window: ChallengeWindow;
   findAthlete(id: number): Promise<AthleteRecord | null>;
-  saveTokens(athleteId: number, tokens: TokenSet): Promise<void>;
+  saveTokens(this: void, athleteId: number, tokens: TokenSet): Promise<void>;
   /** Removes the athlete and all of their activities. */
   deleteAthlete(id: number): Promise<void>;
   upsertActivity(record: ActivityRecord): Promise<void>;
@@ -101,7 +101,7 @@ const unsavedTokens = new WeakMap<SyncDeps, Map<number, TokenSet>>();
 
 function unsavedFor(deps: SyncDeps): Map<number, TokenSet> {
   let unsaved = unsavedTokens.get(deps);
-  if (!unsaved) unsavedTokens.set(deps, (unsaved = new Map()));
+  if (!unsaved) unsavedTokens.set(deps, (unsaved = new Map<number, TokenSet>()));
   return unsaved;
 }
 
@@ -122,7 +122,7 @@ async function accessTokenFor(athlete: AthleteRecord, deps: SyncDeps, forceRefre
     return athlete.accessToken;
   }
   let inFlight = refreshesInFlight.get(deps);
-  if (!inFlight) refreshesInFlight.set(deps, (inFlight = new Map()));
+  if (!inFlight) refreshesInFlight.set(deps, (inFlight = new Map<number, Promise<string | null>>()));
   const pending = inFlight.get(athlete.id);
   if (pending) return pending;
   const refresh = refreshAccessToken(athlete, deps).finally(() => inFlight.delete(athlete.id));

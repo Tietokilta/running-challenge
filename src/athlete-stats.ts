@@ -15,7 +15,13 @@ export interface AthleteStats {
   totalKm: number;
   countedActivities: number;
   categories: Array<{ name: string; totalKm: number; activities: number }>;
-  recentActivities: Array<{ startDate: string | null; sportType: string | null; category: string; km: number; counted: boolean }>;
+  recentActivities: Array<{
+    startDate: string | null;
+    sportType: string | null;
+    category: string;
+    km: number;
+    counted: boolean;
+  }>;
   lastSyncedAt: string | null;
 }
 
@@ -42,9 +48,7 @@ export function summarizeAthlete(
     byCategory.set(category, { totalKm: entry.totalKm + a.km, activities: entry.activities + 1 });
   }
 
-  const newestFirst = [...activities].sort(
-    (a, b) => (b.startDate?.getTime() ?? 0) - (a.startDate?.getTime() ?? 0),
-  );
+  const newestFirst = [...activities].sort((a, b) => (b.startDate?.getTime() ?? 0) - (a.startDate?.getTime() ?? 0));
   const syncTimes = activities.flatMap((a) => (a.updatedAt ? [a.updatedAt.getTime()] : []));
 
   return {

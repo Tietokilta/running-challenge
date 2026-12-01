@@ -1,11 +1,11 @@
-import { Pool } from 'pg';
+import { eq, gt, gte, lt, and, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { eq, gt, gte, lt, and, sql } from 'drizzle-orm';
-import { activities, athletes } from './schema';
-import { CHALLENGE_START, CHALLENGE_END } from './constants';
-import { CATEGORY_ORDER, categoryOf } from './categories';
+import { Pool } from 'pg';
 import { summarizeAthlete, type AthleteStats } from './athlete-stats';
+import { CATEGORY_ORDER, categoryOf } from './categories';
+import { CHALLENGE_START, CHALLENGE_END } from './constants';
+import { activities, athletes } from './schema';
 import type { TokenSet } from './strava';
 import type { ActivityRecord, AthleteRecord } from './sync';
 
@@ -122,11 +122,9 @@ export async function getStats() {
       sportType: activities.sportType,
     })
     .from(activities)
-    .where(and(
-      gte(activities.startDate, CHALLENGE_START),
-      lt(activities.startDate, CHALLENGE_END),
-      gt(activities.km, '0'),
-    ))
+    .where(
+      and(gte(activities.startDate, CHALLENGE_START), lt(activities.startDate, CHALLENGE_END), gt(activities.km, '0')),
+    )
     .groupBy(activities.athleteName, activities.sportType)
     .orderBy(sql`total_km DESC`);
 
@@ -139,8 +137,7 @@ export async function getStats() {
     const category = categoryOf(r.sportType);
     const count = Number(r.activityCount);
 
-    if (!categoryMap.has(category))
-      categoryMap.set(category, new Map());
+    if (!categoryMap.has(category)) categoryMap.set(category, new Map());
     const catAthletes = categoryMap.get(category)!;
     const existing = catAthletes.get(r.athleteName) ?? { totalKm: 0, activities: 0 };
     catAthletes.set(r.athleteName, {
@@ -165,9 +162,10 @@ export async function getStats() {
 
   const categories = [
     { name: 'All', athletes: allAthletes },
-    ...CATEGORY_ORDER
-      .filter((cat) => categoryMap.has(cat))
-      .map((cat) => ({ name: cat, athletes: toSortedList(categoryMap.get(cat)!) })),
+    ...CATEGORY_ORDER.filter((cat) => categoryMap.has(cat)).map((cat) => ({
+      name: cat,
+      athletes: toSortedList(categoryMap.get(cat)!),
+    })),
   ];
 
   const [{ lastUpdated }] = await db

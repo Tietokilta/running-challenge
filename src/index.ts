@@ -3,11 +3,11 @@ import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import * as db from './db';
-import routes from './routes';
 import { CHALLENGE_END, CHALLENGE_START } from './constants';
-import { createStravaClient, isTransientError, readStravaConfig } from './strava';
+import * as db from './db';
 import { withRetry } from './retry';
+import routes from './routes';
+import { createStravaClient, isTransientError, readStravaConfig } from './strava';
 import { createStravaRoutes } from './strava-routes';
 import { ensureWebhookSubscription } from './subscription';
 import {
@@ -21,7 +21,9 @@ import {
 
 const config = readStravaConfig();
 if (!config) {
-  console.warn('[Strava] CLIENT_ID, CLIENT_SECRET, PUBLIC_URL or STRAVA_WEBHOOK_VERIFY_TOKEN not set; integration disabled');
+  console.warn(
+    '[Strava] CLIENT_ID, CLIENT_SECRET, PUBLIC_URL or STRAVA_WEBHOOK_VERIFY_TOKEN not set; integration disabled',
+  );
 }
 const strava = createStravaClient({ clientId: config?.clientId ?? '', clientSecret: config?.clientSecret ?? '' });
 

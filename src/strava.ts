@@ -122,7 +122,7 @@ export function createStravaClient(config: Pick<StravaConfig, 'clientId' | 'clie
   const authHeaders = (accessToken: string) => ({ Authorization: `Bearer ${accessToken}` });
 
   return {
-    async exchangeCode(code: string): Promise<{ tokens: TokenSet; athlete: StravaAthlete }> {
+    async exchangeCode(this: void, code: string): Promise<{ tokens: TokenSet; athlete: StravaAthlete }> {
       const data = await tokenRequest({ code, grant_type: 'authorization_code' });
       if (!data.athlete) throw new Error('Strava token response did not include the athlete');
       return { tokens: toTokenSet(data), athlete: data.athlete };
@@ -133,7 +133,7 @@ export function createStravaClient(config: Pick<StravaConfig, 'clientId' | 'clie
     },
 
     /** Revokes the app's access for the athlete who owns the token. */
-    async deauthorize(accessToken: string): Promise<void> {
+    async deauthorize(this: void, accessToken: string): Promise<void> {
       await request(`${OAUTH_BASE}/deauthorize`, {
         method: 'POST',
         body: new URLSearchParams({ access_token: accessToken }),

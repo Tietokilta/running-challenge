@@ -66,35 +66,35 @@ get Strava's written approval for the leaderboard before launching a challenge.
 
 ## Environment variables
 
-| Variable | Description |
-|---|---|
-| `CLIENT_ID` | Strava API application client ID |
-| `CLIENT_SECRET` | Strava API application client secret |
-| `PUBLIC_URL` | Public base URL of the app, e.g. `https://running.example.fi`; used for the OAuth redirect and webhook callback |
-| `STRAVA_WEBHOOK_VERIFY_TOKEN` | Random string Strava echoes back when validating the webhook subscription |
-| `CHALLENGE_START` | Required. Start of the challenge (inclusive), ISO 8601 with offset, e.g. `2026-11-03T00:00:00+02:00` |
-| `CHALLENGE_END` | Required. End of the challenge (exclusive), same format; Strava data is purged 7 days after it |
-| `PGHOST` | Postgres host |
-| `PGPORT` | Postgres port (default: 5432) |
-| `PGDATABASE` | Database name |
-| `PGUSER` | Database user |
-| `PGPASSWORD` | Database password |
-| `PORT` | HTTP port (default: 3000) |
+| Variable                      | Description                                                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `CLIENT_ID`                   | Strava API application client ID                                                                                |
+| `CLIENT_SECRET`               | Strava API application client secret                                                                            |
+| `PUBLIC_URL`                  | Public base URL of the app, e.g. `https://running.example.fi`; used for the OAuth redirect and webhook callback |
+| `STRAVA_WEBHOOK_VERIFY_TOKEN` | Random string Strava echoes back when validating the webhook subscription                                       |
+| `CHALLENGE_START`             | Required. Start of the challenge (inclusive), ISO 8601 with offset, e.g. `2026-11-03T00:00:00+02:00`            |
+| `CHALLENGE_END`               | Required. End of the challenge (exclusive), same format; Strava data is purged 7 days after it                  |
+| `PGHOST`                      | Postgres host                                                                                                   |
+| `PGPORT`                      | Postgres port (default: 5432)                                                                                   |
+| `PGDATABASE`                  | Database name                                                                                                   |
+| `PGUSER`                      | Database user                                                                                                   |
+| `PGPASSWORD`                  | Database password                                                                                               |
+| `PORT`                        | HTTP port (default: 3000)                                                                                       |
 
 The Strava integration is disabled (and its routes return 503) unless `CLIENT_ID`,
 `CLIENT_SECRET`, `PUBLIC_URL` and `STRAVA_WEBHOOK_VERIFY_TOKEN` are all set.
 
 ## API
 
-| Endpoint | Description |
-|---|---|
-| `GET /api/stats` | Returns cumulative km totals per athlete and category |
-| `POST /api/strava/connect` | Same-origin form only, with `consent=1`; starts the Strava OAuth flow |
-| `POST /api/strava/remove` | Same-origin form only; after Strava's approval screen, deletes the athlete's data and revokes access |
-| `GET /api/strava/callback` | Strava OAuth redirect target |
-| `GET /api/strava/me` | The connected athlete's own totals and latest activities, identified by a signed session cookie set after connecting; `{ "connected": false }` otherwise |
-| `POST /api/strava/logout` | Same-origin form only; clears the session cookie in this browser |
-| `GET, POST /api/strava/webhook` | Strava webhook validation and events |
+| Endpoint                        | Description                                                                                                                                              |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/stats`                | Returns cumulative km totals per athlete and category                                                                                                    |
+| `POST /api/strava/connect`      | Same-origin form only, with `consent=1`; starts the Strava OAuth flow                                                                                    |
+| `POST /api/strava/remove`       | Same-origin form only; after Strava's approval screen, deletes the athlete's data and revokes access                                                     |
+| `GET /api/strava/callback`      | Strava OAuth redirect target                                                                                                                             |
+| `GET /api/strava/me`            | The connected athlete's own totals and latest activities, identified by a signed session cookie set after connecting; `{ "connected": false }` otherwise |
+| `POST /api/strava/logout`       | Same-origin form only; clears the session cookie in this browser                                                                                         |
+| `GET, POST /api/strava/webhook` | Strava webhook validation and events                                                                                                                     |
 
 ## Checks
 
@@ -102,4 +102,7 @@ The Strava integration is disabled (and its routes return 503) unless `CLIENT_ID
 npm test
 npm run typecheck
 npm run lint
+npm run format:check
 ```
+
+`npm run lint` runs oxlint with type-aware rules (`.oxlintrc.json`). `npm run format` formats the code with oxfmt (`.oxfmtrc.json`).

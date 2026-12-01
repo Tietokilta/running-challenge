@@ -1,570 +1,661 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="favicon.png" type="image/png">
-  <title>DNA x TiK Liikuntahaaste</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <title>DNA x TiK Liikuntahaaste</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #fc4c02;
-      color: white;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 16px;
-      padding: 32px 16px;
-    }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #fc4c02;
+        color: white;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 16px;
+        padding: 32px 16px;
+      }
 
-    .label {
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      opacity: 0.75;
-    }
+      .label {
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.75;
+      }
 
-    .km-row {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-    }
+      .km-row {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
 
-    .km {
-      font-size: clamp(3.5rem, 12vw, 7rem);
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
+      .km {
+        font-size: clamp(3.5rem, 12vw, 7rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
 
-    .unit {
-      font-size: 2.5rem;
-      font-weight: 400;
-      opacity: 0.8;
-    }
+      .unit {
+        font-size: 2.5rem;
+        font-weight: 400;
+        opacity: 0.8;
+      }
 
-    .since {
-      font-size: 0.95rem;
-      opacity: 0.65;
-    }
+      .since {
+        font-size: 0.95rem;
+        opacity: 0.65;
+      }
 
-    .updated {
-      font-size: 0.8rem;
-      opacity: 0.45;
-      margin-top: 8px;
-    }
+      .updated {
+        font-size: 0.8rem;
+        opacity: 0.45;
+        margin-top: 8px;
+      }
 
-    .progress-wrap {
-      width: min(480px, 90vw);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+      .progress-wrap {
+        width: min(480px, 90vw);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
 
-    .progress-bar-bg {
-      position: relative;
-      width: 100%;
-      height: 12px;
-      background: rgba(255,255,255,0.25);
-      border-radius: 6px;
-      overflow: visible;
-    }
+      .progress-bar-bg {
+        position: relative;
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 6px;
+        overflow: visible;
+      }
 
-    .progress-bar-fill {
-      height: 100%;
-      background: white;
-      border-radius: 6px;
-      width: 0%;
-      transition: width 1s ease;
-    }
+      .progress-bar-fill {
+        height: 100%;
+        background: white;
+        border-radius: 6px;
+        width: 0%;
+        transition: width 1s ease;
+      }
 
-    .goal-marker {
-      position: absolute;
-      top: -4px;
-      bottom: -4px;
-      width: 2px;
-      background: rgba(255,255,255,0.7);
-      border-radius: 1px;
-    }
+      .goal-marker {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 2px;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 1px;
+      }
 
-    .progress-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      opacity: 0.75;
-    }
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        opacity: 0.75;
+      }
 
-    .card {
-      width: min(480px, 90vw);
-      background: rgba(0,0,0,0.12);
-      border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+      .card {
+        width: min(480px, 90vw);
+        background: rgba(0, 0, 0, 0.12);
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
 
-    .card-title {
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      opacity: 0.75;
-    }
+      .card-title {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.75;
+      }
 
-    .connect { align-items: center; text-align: center; }
+      .connect {
+        align-items: center;
+        text-align: center;
+      }
 
-    .privacy-details { font-size: 0.75rem; text-align: left; max-width: 420px; }
-    .privacy-details summary { cursor: pointer; opacity: 0.8; }
-    .privacy-details .privacy { margin-top: 6px; }
+      .privacy-details {
+        font-size: 0.75rem;
+        text-align: left;
+        max-width: 420px;
+      }
+      .privacy-details summary {
+        cursor: pointer;
+        opacity: 0.8;
+      }
+      .privacy-details .privacy {
+        margin-top: 6px;
+      }
 
-    .me-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-    }
+      .me-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
 
-    .me-name { font-size: 1.1rem; font-weight: 700; }
+      .me-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
 
-    .me-rank { font-size: 0.85rem; opacity: 0.8; white-space: nowrap; }
+      .me-rank {
+        font-size: 0.85rem;
+        opacity: 0.8;
+        white-space: nowrap;
+      }
 
-    .me-total {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
+      .me-total {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
 
-    .me-km {
-      font-size: 2.5rem;
-      font-weight: 800;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
+      .me-km {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
 
-    .me-sub { font-size: 0.85rem; opacity: 0.8; }
+      .me-sub {
+        font-size: 0.85rem;
+        opacity: 0.8;
+      }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
 
-    .chip {
-      background: rgba(255,255,255,0.18);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.8rem;
-      font-variant-numeric: tabular-nums;
-    }
+      .chip {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
+      }
 
-    .me-activity {
-      display: flex;
-      gap: 8px;
-      padding: 5px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.15);
-      font-size: 0.85rem;
-    }
+      .me-activity {
+        display: flex;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        font-size: 0.85rem;
+      }
 
-    .me-activity:last-child { border-bottom: none; }
-    .me-activity.not-counted { opacity: 0.55; }
-    .me-activity-date { min-width: 6.5em; opacity: 0.8; font-variant-numeric: tabular-nums; }
-    .me-activity-sport { flex: 1; }
-    .me-activity-km { font-weight: 600; font-variant-numeric: tabular-nums; }
+      .me-activity:last-child {
+        border-bottom: none;
+      }
+      .me-activity.not-counted {
+        opacity: 0.55;
+      }
+      .me-activity-date {
+        min-width: 6.5em;
+        opacity: 0.8;
+        font-variant-numeric: tabular-nums;
+      }
+      .me-activity-sport {
+        flex: 1;
+      }
+      .me-activity-km {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
 
-    .me-empty { font-size: 0.85rem; opacity: 0.85; }
+      .me-empty {
+        font-size: 0.85rem;
+        opacity: 0.85;
+      }
 
-    .me-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.75rem;
-      opacity: 0.85;
-    }
+      .me-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.75rem;
+        opacity: 0.85;
+      }
 
-    .me-actions { display: flex; gap: 8px; }
+      .me-actions {
+        display: flex;
+        gap: 8px;
+      }
 
-    .connect-form {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+      .connect-form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
 
-    .connect-button {
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
+      .connect-button {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+      }
 
-    .connect-button img { display: block; height: 48px; }
+      .connect-button img {
+        display: block;
+        height: 48px;
+      }
 
-    .consent {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      font-size: 0.85rem;
-      max-width: 420px;
-      text-align: left;
-      cursor: pointer;
-    }
+      .consent {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 0.85rem;
+        max-width: 420px;
+        text-align: left;
+        cursor: pointer;
+      }
 
-    .consent input { margin-top: 3px; }
+      .consent input {
+        margin-top: 3px;
+      }
 
-    .privacy { opacity: 0.8; }
+      .privacy {
+        opacity: 0.8;
+      }
 
-    .remove-button {
-      background: none;
-      border: 1px solid rgba(255,255,255,0.6);
-      color: white;
-      border-radius: 4px;
-      padding: 5px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+      .remove-button {
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        color: white;
+        border-radius: 4px;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
 
-    .notice {
-      width: min(480px, 90vw);
-      text-align: center;
-      background: rgba(255,255,255,0.2);
-      padding: 8px 12px;
-      border-radius: 4px;
-      font-size: 0.9rem;
-    }
+      .notice {
+        width: min(480px, 90vw);
+        text-align: center;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+      }
 
-    .leaderboard {
-      width: min(480px, 90vw);
-      margin-top: 8px;
-    }
+      .leaderboard {
+        width: min(480px, 90vw);
+        margin-top: 8px;
+      }
 
-    .leaderboard-title {
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      opacity: 0.65;
-      margin-bottom: 8px;
-    }
+      .leaderboard-title {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.65;
+        margin-bottom: 8px;
+      }
 
-    .search-input {
-      width: 100%;
-      padding: 7px 10px;
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 4px;
-      background: rgba(255,255,255,0.1);
-      color: white;
-      font-size: 0.85rem;
-      outline: none;
-      margin-bottom: 10px;
-    }
+      .search-input {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 0.85rem;
+        outline: none;
+        margin-bottom: 10px;
+      }
 
-    .search-input::placeholder { color: rgba(255,255,255,0.5); }
-    .search-input:focus { border-color: rgba(255,255,255,0.6); }
+      .search-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .search-input:focus {
+        border-color: rgba(255, 255, 255, 0.6);
+      }
 
-    .category-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
+      .category-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 12px;
+      }
 
-    .category-tab {
-      background: rgba(255,255,255,0.15);
-      border: none;
-      color: white;
-      padding: 5px 10px;
-      border-radius: 4px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      opacity: 0.7;
-      transition: opacity 0.15s, background 0.15s;
-    }
+      .category-tab {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 0.78rem;
+        cursor: pointer;
+        opacity: 0.7;
+        transition:
+          opacity 0.15s,
+          background 0.15s;
+      }
 
-    .category-tab:hover { opacity: 0.9; }
+      .category-tab:hover {
+        opacity: 0.9;
+      }
 
-    .category-tab.active {
-      background: rgba(255,255,255,0.35);
-      opacity: 1;
-      font-weight: 600;
-    }
+      .category-tab.active {
+        background: rgba(255, 255, 255, 0.35);
+        opacity: 1;
+        font-weight: 600;
+      }
 
-    .athlete-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.15);
-      font-size: 0.95rem;
-    }
+      .athlete-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        font-size: 0.95rem;
+      }
 
-    .athlete-row:last-child { border-bottom: none; }
+      .athlete-row:last-child {
+        border-bottom: none;
+      }
 
-    .athlete-index {
-      opacity: 0.5;
-      font-size: 0.8rem;
-      min-width: 2ch;
-      text-align: right;
-      margin-right: 8px;
-      font-variant-numeric: tabular-nums;
-    }
+      .athlete-index {
+        opacity: 0.5;
+        font-size: 0.8rem;
+        min-width: 2ch;
+        text-align: right;
+        margin-right: 8px;
+        font-variant-numeric: tabular-nums;
+      }
 
-    .athlete-name { flex: 1; }
+      .athlete-name {
+        flex: 1;
+      }
 
-    .athlete-km {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-  </style>
-</head>
-<body>
-  <div class="label">DNA x TiK Liikuntahaaste</div>
-  <div class="km-row">
-    <span class="km" id="km">—</span>
-    <span class="unit">km</span>
-  </div>
-  <div class="since" id="challenge-window">&nbsp;</div>
-  <div class="progress-wrap">
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" id="progress-fill"></div>
-      <div class="goal-marker" style="left: 60%"></div>
+      .athlete-km {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="label">DNA x TiK Liikuntahaaste</div>
+    <div class="km-row">
+      <span class="km" id="km">—</span>
+      <span class="unit">km</span>
     </div>
-    <div class="progress-label">
-      <span id="progress-text">0 / 50 000 km</span>
-      <span id="progress-pct">0 %</span>
-    </div>
-  </div>
-  <div class="updated" id="updated"></div>
-  <div class="notice" id="notice" style="display:none"></div>
-  <div class="card connect" id="connect" style="display:none">
-    <div class="card-title">Join the challenge</div>
-    <form class="connect-form" action="/api/strava/connect" method="post">
-      <label class="consent">
-        <input type="checkbox" name="consent" value="1" required>
-        <span>I agree that my first name, last initial and kilometres per sport are shown publicly on this page.</span>
-      </label>
-      <button class="connect-button" type="submit">
-        <img src="btn_strava_connect_with_white.svg" alt="Connect with Strava">
-      </button>
-    </form>
-    <details class="privacy-details">
-      <summary>What is stored?</summary>
-      <p class="privacy">
-        Only the distance, sport type and start time of your activities visible to Everyone or
-        Followers <span class="privacy-window">during the challenge</span> are stored, together with your Strava login
-        tokens. All Strava data is deleted 7 days after the challenge ends.
-        "Remove my data" deletes it immediately and disconnects Strava after you confirm on
-        Strava; revoking access in your Strava settings does the same.
-      </p>
-    </details>
-    <form action="/api/strava/remove" method="post">
-      <button class="remove-button" type="submit">Remove my data</button>
-    </form>
-  </div>
-  <div class="card" id="me" style="display:none">
-    <div class="card-title">Your stats</div>
-    <div class="me-header">
-      <span class="me-name" id="me-name"></span>
-      <span class="me-rank" id="me-rank"></span>
-    </div>
-    <div class="me-total">
-      <span class="me-km" id="me-km"></span>
-      <span class="me-sub" id="me-count"></span>
-    </div>
-    <div class="chips" id="me-categories"></div>
-    <div id="me-activities"></div>
-    <div class="me-footer">
-      <span id="me-synced"></span>
-      <div class="me-actions">
-        <form action="/api/strava/logout" method="post">
-          <button class="remove-button" type="submit">Sign out</button>
-        </form>
-        <form action="/api/strava/remove" method="post">
-          <button class="remove-button" type="submit">Remove my data</button>
-        </form>
+    <div class="since" id="challenge-window">&nbsp;</div>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+        <div class="goal-marker" style="left: 60%"></div>
+      </div>
+      <div class="progress-label">
+        <span id="progress-text">0 / 50 000 km</span>
+        <span id="progress-pct">0 %</span>
       </div>
     </div>
-  </div>
-  <div class="leaderboard" id="leaderboard" style="display:none">
-    <div class="leaderboard-title">Leaderboard</div>
-    <input type="text" class="search-input" id="search" placeholder="Search athletes...">
-    <div class="category-tabs" id="category-tabs"></div>
-    <div id="athlete-list"></div>
-  </div>
+    <div class="updated" id="updated"></div>
+    <div class="notice" id="notice" style="display: none"></div>
+    <div class="card connect" id="connect" style="display: none">
+      <div class="card-title">Join the challenge</div>
+      <form class="connect-form" action="/api/strava/connect" method="post">
+        <label class="consent">
+          <input type="checkbox" name="consent" value="1" required />
+          <span
+            >I agree that my first name, last initial and kilometres per sport are shown publicly on this page.</span
+          >
+        </label>
+        <button class="connect-button" type="submit">
+          <img src="btn_strava_connect_with_white.svg" alt="Connect with Strava" />
+        </button>
+      </form>
+      <details class="privacy-details">
+        <summary>What is stored?</summary>
+        <p class="privacy">
+          Only the distance, sport type and start time of your activities visible to Everyone or Followers
+          <span class="privacy-window">during the challenge</span> are stored, together with your Strava login tokens.
+          All Strava data is deleted 7 days after the challenge ends. "Remove my data" deletes it immediately and
+          disconnects Strava after you confirm on Strava; revoking access in your Strava settings does the same.
+        </p>
+      </details>
+      <form action="/api/strava/remove" method="post">
+        <button class="remove-button" type="submit">Remove my data</button>
+      </form>
+    </div>
+    <div class="card" id="me" style="display: none">
+      <div class="card-title">Your stats</div>
+      <div class="me-header">
+        <span class="me-name" id="me-name"></span>
+        <span class="me-rank" id="me-rank"></span>
+      </div>
+      <div class="me-total">
+        <span class="me-km" id="me-km"></span>
+        <span class="me-sub" id="me-count"></span>
+      </div>
+      <div class="chips" id="me-categories"></div>
+      <div id="me-activities"></div>
+      <div class="me-footer">
+        <span id="me-synced"></span>
+        <div class="me-actions">
+          <form action="/api/strava/logout" method="post">
+            <button class="remove-button" type="submit">Sign out</button>
+          </form>
+          <form action="/api/strava/remove" method="post">
+            <button class="remove-button" type="submit">Remove my data</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="leaderboard" id="leaderboard" style="display: none">
+      <div class="leaderboard-title">Leaderboard</div>
+      <input type="text" class="search-input" id="search" placeholder="Search athletes..." />
+      <div class="category-tabs" id="category-tabs"></div>
+      <div id="athlete-list"></div>
+    </div>
 
-  <script>
-    const GOAL = 50000;
-    const fmt = (n, d = 1) =>
-      n.toLocaleString('fi-FI', { minimumFractionDigits: d, maximumFractionDigits: d });
+    <script>
+      const GOAL = 50000;
+      const fmt = (n, d = 1) => n.toLocaleString('fi-FI', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    const NOTICES = {
-      connected: 'Strava connected! Your activities will appear shortly.',
-      denied: 'Strava connection was cancelled.',
-      'missing-scope': 'Please allow access to your activities so they can be counted.',
-      removed: 'Your data has been deleted and Strava has been disconnected.',
-      closed: 'The challenge is over and its data has been deleted, so new connections are closed.',
-      error: 'Something went wrong with Strava, please try again.',
-    };
-    const stravaStatus = new URLSearchParams(location.search).get('strava');
-    if (NOTICES[stravaStatus]) {
-      const notice = document.getElementById('notice');
-      notice.textContent = NOTICES[stravaStatus];
-      notice.style.display = 'block';
-      history.replaceState(null, '', location.pathname);
-    }
-
-    // `until` is exclusive, so the last day shown is the day before it, in Finnish time.
-    function challengeDays(since, until) {
-      const day = (date) =>
-        date.toLocaleDateString('en-US', { timeZone: 'Europe/Helsinki', month: 'long', day: 'numeric', year: 'numeric' });
-      return [day(new Date(since)), day(new Date(new Date(until).getTime() - 1))];
-    }
-
-    const statsRequest = fetch('/api/stats').then((r) => r.json());
-
-    function el(tag, className, text) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (text !== undefined) node.textContent = text;
-      return node;
-    }
-
-    const shortDate = (iso) =>
-      new Date(iso).toLocaleDateString('fi-FI', { timeZone: 'Europe/Helsinki', day: 'numeric', month: 'numeric', weekday: 'short' });
-
-    function renderMe(me) {
-      document.getElementById('me-name').textContent = me.name;
-      document.getElementById('me-km').textContent = fmt(me.totalKm) + ' km';
-      document.getElementById('me-count').textContent =
-        me.countedActivities + (me.countedActivities === 1 ? ' activity counted' : ' activities counted');
-
-      const categories = document.getElementById('me-categories');
-      for (const cat of me.categories) {
-        categories.appendChild(el('span', 'chip', cat.name + ' ' + fmt(cat.totalKm) + ' km'));
+      const NOTICES = {
+        connected: 'Strava connected! Your activities will appear shortly.',
+        denied: 'Strava connection was cancelled.',
+        'missing-scope': 'Please allow access to your activities so they can be counted.',
+        removed: 'Your data has been deleted and Strava has been disconnected.',
+        closed: 'The challenge is over and its data has been deleted, so new connections are closed.',
+        error: 'Something went wrong with Strava, please try again.',
+      };
+      const stravaStatus = new URLSearchParams(location.search).get('strava');
+      if (NOTICES[stravaStatus]) {
+        const notice = document.getElementById('notice');
+        notice.textContent = NOTICES[stravaStatus];
+        notice.style.display = 'block';
+        history.replaceState(null, '', location.pathname);
       }
 
-      const list = document.getElementById('me-activities');
-      if (me.recentActivities.length === 0) {
-        list.appendChild(el('p', 'me-empty',
-          'No activities yet. New activities appear within a few minutes of being uploaded to Strava. ' +
-          'Activities visible only to you are not counted.'));
-      } else {
-        list.appendChild(el('div', 'card-title', 'Latest activities'));
-        for (const a of me.recentActivities) {
-          const row = el('div', 'me-activity' + (a.counted ? '' : ' not-counted'));
-          row.appendChild(el('span', 'me-activity-date', a.startDate ? shortDate(a.startDate) : '?'));
-          row.appendChild(el('span', 'me-activity-sport', a.sportType ? a.sportType.replace(/([a-z])([A-Z])/g, '$1 $2') : a.category));
-          row.appendChild(el('span', 'me-activity-km', a.counted ? fmt(a.km) + ' km' : 'not counted'));
-          row.title = a.counted ? '' : 'Activities without distance or outside the challenge dates do not count';
-          list.appendChild(row);
-        }
-      }
-
-      document.getElementById('me-synced').textContent = me.lastSyncedAt
-        ? 'Last synced ' + new Date(me.lastSyncedAt).toLocaleString('fi-FI')
-        : 'Connected ' + new Date(me.connectedAt).toLocaleString('fi-FI');
-
-      // The leaderboard ranks by display name, so look the athlete up the same way.
-      statsRequest.then((data) => {
-        const index = (data.athletes || []).findIndex((a) => a.name === me.name);
-        if (index >= 0) {
-          document.getElementById('me-rank').textContent = '#' + (index + 1) + ' of ' + data.athletes.length;
-        }
-      }).catch(() => {});
-
-      document.getElementById('me').style.display = 'flex';
-    }
-
-    fetch('/api/strava/me', { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : { connected: false }))
-      .catch(() => ({ connected: false }))
-      .then((me) => {
-        if (me.connected) renderMe(me);
-        else document.getElementById('connect').style.display = 'flex';
-      });
-
-    statsRequest
-      .then((data) => {
-        if (data.since && data.until) {
-          const [first, last] = challengeDays(data.since, data.until);
-          document.getElementById('challenge-window').textContent = first + ' – ' + last;
-          document.querySelectorAll('.privacy-window').forEach((el) => {
-            el.textContent = 'between ' + first + ' and ' + last;
+      // `until` is exclusive, so the last day shown is the day before it, in Finnish time.
+      function challengeDays(since, until) {
+        const day = (date) =>
+          date.toLocaleDateString('en-US', {
+            timeZone: 'Europe/Helsinki',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
           });
+        return [day(new Date(since)), day(new Date(new Date(until).getTime() - 1))];
+      }
+
+      const statsRequest = fetch('/api/stats').then((r) => r.json());
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      const shortDate = (iso) =>
+        new Date(iso).toLocaleDateString('fi-FI', {
+          timeZone: 'Europe/Helsinki',
+          day: 'numeric',
+          month: 'numeric',
+          weekday: 'short',
+        });
+
+      function renderMe(me) {
+        document.getElementById('me-name').textContent = me.name;
+        document.getElementById('me-km').textContent = fmt(me.totalKm) + ' km';
+        document.getElementById('me-count').textContent =
+          me.countedActivities + (me.countedActivities === 1 ? ' activity counted' : ' activities counted');
+
+        const categories = document.getElementById('me-categories');
+        for (const cat of me.categories) {
+          categories.appendChild(el('span', 'chip', cat.name + ' ' + fmt(cat.totalKm) + ' km'));
         }
-        if (data.error) {
+
+        const list = document.getElementById('me-activities');
+        if (me.recentActivities.length === 0) {
+          list.appendChild(
+            el(
+              'p',
+              'me-empty',
+              'No activities yet. New activities appear within a few minutes of being uploaded to Strava. ' +
+                'Activities visible only to you are not counted.',
+            ),
+          );
+        } else {
+          list.appendChild(el('div', 'card-title', 'Latest activities'));
+          for (const a of me.recentActivities) {
+            const row = el('div', 'me-activity' + (a.counted ? '' : ' not-counted'));
+            row.appendChild(el('span', 'me-activity-date', a.startDate ? shortDate(a.startDate) : '?'));
+            row.appendChild(
+              el(
+                'span',
+                'me-activity-sport',
+                a.sportType ? a.sportType.replace(/([a-z])([A-Z])/g, '$1 $2') : a.category,
+              ),
+            );
+            row.appendChild(el('span', 'me-activity-km', a.counted ? fmt(a.km) + ' km' : 'not counted'));
+            row.title = a.counted ? '' : 'Activities without distance or outside the challenge dates do not count';
+            list.appendChild(row);
+          }
+        }
+
+        document.getElementById('me-synced').textContent = me.lastSyncedAt
+          ? 'Last synced ' + new Date(me.lastSyncedAt).toLocaleString('fi-FI')
+          : 'Connected ' + new Date(me.connectedAt).toLocaleString('fi-FI');
+
+        // The leaderboard ranks by display name, so look the athlete up the same way.
+        statsRequest
+          .then((data) => {
+            const index = (data.athletes || []).findIndex((a) => a.name === me.name);
+            if (index >= 0) {
+              document.getElementById('me-rank').textContent = '#' + (index + 1) + ' of ' + data.athletes.length;
+            }
+          })
+          .catch(() => {});
+
+        document.getElementById('me').style.display = 'flex';
+      }
+
+      fetch('/api/strava/me', { credentials: 'same-origin' })
+        .then((r) => (r.ok ? r.json() : { connected: false }))
+        .catch(() => ({ connected: false }))
+        .then((me) => {
+          if (me.connected) renderMe(me);
+          else document.getElementById('connect').style.display = 'flex';
+        });
+
+      statsRequest
+        .then((data) => {
+          if (data.since && data.until) {
+            const [first, last] = challengeDays(data.since, data.until);
+            document.getElementById('challenge-window').textContent = first + ' – ' + last;
+            document.querySelectorAll('.privacy-window').forEach((el) => {
+              el.textContent = 'between ' + first + ' and ' + last;
+            });
+          }
+          if (data.error) {
+            document.getElementById('km').textContent = '?';
+            document.getElementById('updated').textContent = data.error;
+            return;
+          }
+
+          const total = data.grandTotalKm;
+          document.getElementById('km').textContent = fmt(total);
+
+          const pct = Math.min((total / GOAL) * 100, 100);
+          document.getElementById('progress-fill').style.width = pct + '%';
+          document.getElementById('progress-text').textContent = fmt(total) + ' / 50 000 km';
+          document.getElementById('progress-pct').textContent = fmt(pct) + ' %';
+
+          if (data.lastUpdated) {
+            document.getElementById('updated').textContent =
+              'Updated ' + new Date(data.lastUpdated).toLocaleString('fi-FI');
+          }
+
+          if (data.athletes && data.athletes.length > 0) {
+            const tabs = document.getElementById('category-tabs');
+            const list = document.getElementById('athlete-list');
+            const search = document.getElementById('search');
+            let currentAthletes = data.athletes;
+
+            function renderAthletes(athletes) {
+              const query = search.value.trim().toLowerCase();
+              list.innerHTML = '';
+              athletes.forEach((a, i) => {
+                if (query && !a.name.toLowerCase().includes(query)) return;
+                const row = document.createElement('div');
+                row.className = 'athlete-row';
+                for (const [cls, text] of [
+                  ['athlete-index', String(i + 1)],
+                  ['athlete-name', a.name],
+                  ['athlete-km', fmt(a.totalKm) + ' km'],
+                ]) {
+                  const span = document.createElement('span');
+                  span.className = cls;
+                  span.textContent = text;
+                  row.appendChild(span);
+                }
+                list.appendChild(row);
+              });
+            }
+
+            for (const cat of data.categories) {
+              const btn = document.createElement('button');
+              btn.className = 'category-tab';
+              btn.textContent = cat.name;
+              btn.addEventListener('click', () => {
+                tabs.querySelectorAll('.category-tab').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentAthletes = cat.athletes;
+                renderAthletes(currentAthletes);
+              });
+              tabs.appendChild(btn);
+            }
+
+            search.addEventListener('input', () => renderAthletes(currentAthletes));
+
+            tabs.firstChild.classList.add('active');
+            renderAthletes(data.athletes);
+            document.getElementById('leaderboard').style.display = 'block';
+          }
+        })
+        .catch(() => {
           document.getElementById('km').textContent = '?';
-          document.getElementById('updated').textContent = data.error;
-          return;
-        }
-
-        const total = data.grandTotalKm;
-        document.getElementById('km').textContent = fmt(total);
-
-        const pct = Math.min((total / GOAL) * 100, 100);
-        document.getElementById('progress-fill').style.width = pct + '%';
-        document.getElementById('progress-text').textContent = fmt(total) + ' / 50 000 km';
-        document.getElementById('progress-pct').textContent = fmt(pct) + ' %';
-
-        if (data.lastUpdated) {
-          document.getElementById('updated').textContent =
-            'Updated ' + new Date(data.lastUpdated).toLocaleString('fi-FI');
-        }
-
-        if (data.athletes && data.athletes.length > 0) {
-          const tabs = document.getElementById('category-tabs');
-          const list = document.getElementById('athlete-list');
-          const search = document.getElementById('search');
-          let currentAthletes = data.athletes;
-
-          function renderAthletes(athletes) {
-            const query = search.value.trim().toLowerCase();
-            list.innerHTML = '';
-            athletes.forEach((a, i) => {
-              if (query && !a.name.toLowerCase().includes(query)) return;
-              const row = document.createElement('div');
-              row.className = 'athlete-row';
-              for (const [cls, text] of [
-                ['athlete-index', String(i + 1)],
-                ['athlete-name', a.name],
-                ['athlete-km', fmt(a.totalKm) + ' km'],
-              ]) {
-                const span = document.createElement('span');
-                span.className = cls;
-                span.textContent = text;
-                row.appendChild(span);
-              }
-              list.appendChild(row);
-            });
-          }
-
-          for (const cat of data.categories) {
-            const btn = document.createElement('button');
-            btn.className = 'category-tab';
-            btn.textContent = cat.name;
-            btn.addEventListener('click', () => {
-              tabs.querySelectorAll('.category-tab').forEach((b) => b.classList.remove('active'));
-              btn.classList.add('active');
-              currentAthletes = cat.athletes;
-              renderAthletes(currentAthletes);
-            });
-            tabs.appendChild(btn);
-          }
-
-          search.addEventListener('input', () => renderAthletes(currentAthletes));
-
-          tabs.firstChild.classList.add('active');
-          renderAthletes(data.athletes);
-          document.getElementById('leaderboard').style.display = 'block';
-        }
-      })
-      .catch(() => {
-        document.getElementById('km').textContent = '?';
-        document.getElementById('updated').textContent = 'Could not load data';
-      });
-  </script>
-</body>
+          document.getElementById('updated').textContent = 'Could not load data';
+        });
+    </script>
+  </body>
 </html>
