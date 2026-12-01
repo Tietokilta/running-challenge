@@ -3,7 +3,7 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "timezone": "Europe/Helsinki",
   "schedule": ["before 6am on monday"],
-  "description": "Only GitHub Actions for now: keeps the workflow actions pinned to commit SHAs and current. npm and Docker dependencies are updated by hand, because their update PRs churn the CI caches.",
+  "description": "Only GitHub Actions for now: keeps the workflow actions pinned to commit SHAs and current. pnpm and Docker dependencies are updated by hand, because their update PRs churn the CI caches.",
   "enabledManagers": ["github-actions"],
   "packageRules": [
     {

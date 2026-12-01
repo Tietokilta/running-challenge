@@ -7,5 +7,5 @@
     "groups": ["builtin", "external", ["internal", "subpath"], ["parent", "sibling", "index"], "style", "unknown"]
   },
   "sortPackageJson": {},
-  "ignorePatterns": ["drizzle/", "package-lock.json"]
+  "ignorePatterns": ["drizzle/", "pnpm-lock.yaml"]
 }
