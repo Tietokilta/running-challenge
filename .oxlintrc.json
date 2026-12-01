@@ -131,12 +131,9 @@
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/restrict-plus-operands": "error",
     "typescript/restrict-template-expressions": "error",
-    // Off: test stubs implement async interfaces without awaiting, and making
-    // them non-async would turn their rejections into synchronous throws.
-    "typescript/require-await": "off",
-    // Off: clients and deps are object literals with method shorthand that
-    // never use `this`, so passing their methods around is safe.
-    "typescript/unbound-method": "off"
+    "typescript/require-await": "error",
+    // Methods passed around unbound declare `this: void`.
+    "typescript/unbound-method": "error"
   },
   "overrides": [
     {
@@ -162,6 +159,14 @@
         "prefer-const": "error",
         "prefer-rest-params": "error",
         "prefer-spread": "error"
+      }
+    },
+    {
+      // Test stubs implement async interfaces without awaiting; making them
+      // non-async would turn their rejections into synchronous throws.
+      "files": ["**/*.test.ts"],
+      "rules": {
+        "typescript/require-await": "off"
       }
     }
   ]

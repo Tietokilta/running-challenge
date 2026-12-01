@@ -40,7 +40,7 @@ export interface SyncDeps {
   now(): Date;
   window: ChallengeWindow;
   findAthlete(id: number): Promise<AthleteRecord | null>;
-  saveTokens(athleteId: number, tokens: TokenSet): Promise<void>;
+  saveTokens(this: void, athleteId: number, tokens: TokenSet): Promise<void>;
   /** Removes the athlete and all of their activities. */
   deleteAthlete(id: number): Promise<void>;
   upsertActivity(record: ActivityRecord): Promise<void>;
