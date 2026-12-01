@@ -1,7 +1,7 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ensureWebhookSubscription } from './subscription';
+import { test } from 'node:test';
 import type { WebhookSubscription } from './strava';
+import { ensureWebhookSubscription } from './subscription';
 
 const config = {
   clientId: '1',

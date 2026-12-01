@@ -1,8 +1,8 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { AthleteStats } from './athlete-stats';
 import { createStravaRoutes, type StravaRoutesDeps } from './strava-routes';
 import type { AthleteRecord, WebhookEvent } from './sync';
-import type { AthleteStats } from './athlete-stats';
 
 const config = {
   clientId: '123',
@@ -131,7 +131,10 @@ test('callback stores the athlete and starts the backfill', async () => {
   assert.equal(saved.length, 1);
   assert.equal(saved[0].id, 42);
   assert.equal(saved[0].name, 'Kalle A.');
-  assert.deepEqual(connected.map((a) => a.id), [42]);
+  assert.deepEqual(
+    connected.map((a) => a.id),
+    [42],
+  );
 });
 
 test('callback with a state that does not match the cookie is rejected', async () => {
@@ -273,7 +276,10 @@ test('a connection that closes while the Strava code is exchanged is not stored'
 const SESSION_COOKIE = 'strava_session';
 
 function cookieFrom(res: Response, name: string): string | undefined {
-  return res.headers.getSetCookie().map((c) => c.split(';')[0]).find((c) => c.startsWith(`${name}=`));
+  return res.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .find((c) => c.startsWith(`${name}=`));
 }
 
 async function connectAndGetSession(app: ReturnType<typeof setup>['app']) {
@@ -289,7 +295,7 @@ test('without a session the visitor is not shown as connected', async () => {
   assert.deepEqual(await res.json(), { connected: false });
 });
 
-test('after connecting the browser can read the athlete\'s own stats', async () => {
+test("after connecting the browser can read the athlete's own stats", async () => {
   const { app } = setup();
   const session = await connectAndGetSession(app);
   assert.ok(session);

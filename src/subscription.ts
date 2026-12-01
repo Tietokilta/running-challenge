@@ -1,9 +1,7 @@
 import { withRetry, type RetryOptions } from './retry';
 import { webhookPath, type StravaClient, type StravaConfig } from './strava';
 
-export type SubscriptionResult =
-  | { status: 'active'; subscriptionId: number }
-  | { status: 'conflict' | 'failed' };
+export type SubscriptionResult = { status: 'active'; subscriptionId: number } | { status: 'conflict' | 'failed' };
 
 const DEFAULT_RETRY: RetryOptions = { delaysMs: [10_000, 30_000, 60_000, 300_000, 900_000, 1_800_000] };
 

@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { StravaApiError, type StravaActivity, type TokenSet } from './strava';
 import {
   backfillAthlete,
@@ -40,11 +40,13 @@ function activity(overrides: Partial<StravaActivity> = {}): StravaActivity {
   };
 }
 
-function fakeDeps(opts: {
-  athletes?: AthleteRecord[];
-  activities?: Record<number, StravaActivity>;
-  refresh?: (token: string) => Promise<TokenSet>;
-} = {}) {
+function fakeDeps(
+  opts: {
+    athletes?: AthleteRecord[];
+    activities?: Record<number, StravaActivity>;
+    refresh?: (token: string) => Promise<TokenSet>;
+  } = {},
+) {
   const athletes = new Map((opts.athletes ?? []).map((a) => [a.id, a]));
   const remoteActivities = new Map(Object.entries(opts.activities ?? {}).map(([k, v]) => [Number(k), v]));
   const upserted: Array<{ stravaActivityId: number; athleteId: number; km: number }> = [];
@@ -88,11 +90,13 @@ function fakeDeps(opts: {
       purged++;
     },
     strava: {
-      refreshTokens: opts.refresh ?? (async () => ({
-        accessToken: 'access-new',
-        refreshToken: 'refresh-new',
-        expiresAt: new Date(NOW.getTime() + 6 * 3600_000),
-      })),
+      refreshTokens:
+        opts.refresh ??
+        (async () => ({
+          accessToken: 'access-new',
+          refreshToken: 'refresh-new',
+          expiresAt: new Date(NOW.getTime() + 6 * 3600_000),
+        })),
       getActivity: async (token, id) => {
         usedTokens.push(token);
         const found = remoteActivities.get(id);
@@ -102,7 +106,9 @@ function fakeDeps(opts: {
       // Like Strava, `after` is exclusive.
       listActivitiesSince: async (token, after) => {
         usedTokens.push(token);
-        return [...remoteActivities.values()].filter((a) => a.start_date !== undefined && new Date(a.start_date) > after);
+        return [...remoteActivities.values()].filter(
+          (a) => a.start_date !== undefined && new Date(a.start_date) > after,
+        );
       },
     },
   };
@@ -229,7 +235,10 @@ test('backfill records only the athlete own activities', async () => {
     activities: { 100: activity(), 101: activity({ id: 101, athlete: { id: 2 } }) },
   });
   await backfillAthlete(athlete(), f.deps);
-  assert.deepEqual(f.upserted.map((r) => r.stravaActivityId), [100]);
+  assert.deepEqual(
+    f.upserted.map((r) => r.stravaActivityId),
+    [100],
+  );
 });
 
 test('only the fields needed for the leaderboard are stored', async () => {
@@ -363,7 +372,10 @@ test('backfill includes an activity that starts exactly at the challenge start',
     activities: { 100: activity({ start_date: '2026-04-01T00:00:00Z' }) },
   });
   await backfillAthlete(athlete(), f.deps);
-  assert.deepEqual(f.upserted.map((r) => r.stravaActivityId), [100]);
+  assert.deepEqual(
+    f.upserted.map((r) => r.stravaActivityId),
+    [100],
+  );
 });
 
 test('rotated tokens that could not be saved are reused instead of refreshing with the old token', async () => {
