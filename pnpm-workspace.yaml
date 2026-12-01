@@ -1,0 +1,4 @@
+# https://pnpm.io/settings
+allowBuilds:
+  # Checks that its platform binary works; tsx and drizzle-kit use it
+  esbuild: true

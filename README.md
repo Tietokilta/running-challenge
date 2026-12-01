@@ -4,12 +4,13 @@ Tracks cumulative running km for the DNA x Tietokilta running challenge (1.4.–
 
 ## Development
 
-Copy `.env.example` to `.env` and fill in the values, then:
+Needs Node.js 22 (`devEngines` in `package.json`) and pnpm (`packageManager`). Copy `.env.example`
+to `.env` and fill in the values, then:
 
 ```bash
 docker compose up -d
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 ## How activities are collected
@@ -99,10 +100,10 @@ The Strava integration is disabled (and its routes return 503) unless `CLIENT_ID
 ## Checks
 
 ```bash
-npm test
-npm run typecheck
-npm run lint
-npm run format:check
+pnpm test
+pnpm typecheck
+pnpm lint
+pnpm format:check
 ```
 
-`npm run lint` runs oxlint with type-aware rules (`.oxlintrc.json`). `npm run format` formats the code with oxfmt (`.oxfmtrc.json`).
+`pnpm lint` runs oxlint with type-aware rules (`.oxlintrc.json`). `pnpm format` formats the code with oxfmt (`.oxfmtrc.json`).

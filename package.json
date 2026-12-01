@@ -30,5 +30,13 @@
     "oxlint-tsgolint": "^7.0.2009",
     "tsx": "^4.19.2",
     "typescript": "^5.8.2"
-  }
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^22.0.0",
+      "onFail": "error"
+    }
+  },
+  "packageManager": "pnpm@12.25.1"
 }
