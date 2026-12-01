@@ -34,12 +34,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The checks job above built this commit and saved its layers to the
+      # Actions cache, so this build mostly reuses them. It only reads the
+      # cache.
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -48,6 +53,7 @@ jobs:
           tags: |
             ${{ env.image }}:sha-${{ github.sha }}
             ${{ env.image }}:latest
+          cache-from: type=gha,scope=running-challenge
 
   deploy:
     name: Deploy to Azure
@@ -74,4 +80,6 @@ jobs:
           app-name: tik-running-challenge
           images: ${{ env.image }}:sha-${{ github.sha }}
       # No post-deploy wait: the app exposes no health or version endpoint
-      # that reports the commit it serves.
+      # that reports the commit it serves. Adding one needs the commit in the
+      # image (a build arg from github.sha) and a route that returns it, such
+      # as /health answering with the full SHA.
