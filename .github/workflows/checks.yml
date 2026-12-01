@@ -1,7 +1,7 @@
 name: Checks
-# Lint, typecheck and tests, then a build of the Docker image that release.yml
-# ships, on pull requests. release.yml also calls it, so everything that ships
-# from main has passed the same checks first.
+# Format check, lint, typecheck and tests, then a build of the Docker image
+# that release.yml ships, on pull requests. release.yml also calls it, so
+# everything that ships from main has passed the same checks first.
 on:
   pull_request:
   workflow_call:
@@ -50,6 +50,7 @@ jobs:
           path: ~/.npm
           key: ${{ steps.npm-cache.outputs.cache-primary-key }}
 
+      - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

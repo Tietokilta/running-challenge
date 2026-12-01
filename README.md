@@ -102,4 +102,7 @@ The Strava integration is disabled (and its routes return 503) unless `CLIENT_ID
 npm test
 npm run typecheck
 npm run lint
+npm run format:check
 ```
+
+`npm run lint` runs oxlint with type-aware rules (`.oxlintrc.json`). `npm run format` formats the code with oxfmt (`.oxfmtrc.json`).
