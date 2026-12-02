@@ -1,15 +1,10 @@
 name: Release
-# Everything that ships from main: run checks.yml, then build and push the
-# Docker image and deploy it to Azure.
 on:
   push:
     branches:
       - main
 
-# Runs queue instead of cancelling each other, so a newer push never stops a
-# push or deploy halfway. GitHub keeps at most one pending run per group: when
-# a third push arrives while one run is in progress and another is waiting,
-# the waiting run is replaced by the newer one, which ships its commits too.
+# Queue instead of cancelling, so a push or deploy never stops halfway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -42,9 +37,6 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # The checks job above built this commit and saved its layers to the
-      # Actions cache, so this build mostly reuses them. It only reads the
-      # cache.
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -59,7 +51,6 @@ jobs:
     name: Deploy to Azure
     needs: build-and-push
     runs-on: ubuntu-latest
-    # One deploy to the app at a time, never cancelled halfway.
     concurrency:
       group: deploy-tik-running-challenge
       cancel-in-progress: false
@@ -79,7 +70,3 @@ jobs:
         with:
           app-name: tik-running-challenge
           images: ${{ env.image }}:sha-${{ github.sha }}
-      # No post-deploy wait: the app exposes no health or version endpoint
-      # that reports the commit it serves. Adding one needs the commit in the
-      # image (a build arg from github.sha) and a route that returns it, such
-      # as /health answering with the full SHA.
